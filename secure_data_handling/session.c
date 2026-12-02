@@ -52,7 +52,7 @@ session_t *session_create(const char *id, unsigned int uid,
 }
 
 /**
- * session_set_data - Updates session data
+ * session_set_data - Safely updates session data
  * @s: Pointer to the session
  * @data: New data
  * @data_len: Length of the new data
@@ -64,7 +64,7 @@ int session_set_data(session_t *s,
 {
 	unsigned char *tmp;
 
-	if (!s)
+	if (!s || (data_len > 0 && !data))
 		return (0);
 
 	if (data_len == 0)
@@ -75,16 +75,14 @@ int session_set_data(session_t *s,
 		return (1);
 	}
 
-	tmp = (unsigned char *)realloc(s->data, data_len);
-	s->data = tmp;
-
-	if (!s->data)
-	{
-		s->data_len = 0;
+	tmp = malloc(data_len);
+	if (!tmp)
 		return (0);
-	}
 
-	memcpy(s->data, data, data_len);
+	memcpy(tmp, data, data_len);
+	free(s->data);
+
+	s->data = tmp;
 	s->data_len = data_len;
 
 	return (1);
